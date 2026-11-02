@@ -23,6 +23,7 @@ async function connect(): Promise<Db> {
     db.collection("media_index").createIndexes([{ key: { video_id: 1 } }]),
     db.collection("agent_purchases").createIndexes([{ key: { creator: 1 } }]),
     db.collection("hls_grants").createIndexes([{ key: { viewer: 1 } }]),
+    db.collection("chain_events").createIndexes([{ key: { contract: 1, block: 1, log_index: 1 } }]),
   ]);
   return db;
 }
@@ -36,7 +37,7 @@ export async function mongo(): Promise<Db> {
 }
 
 export async function col<T extends Document>(
-  name: "videos" | "receipts" | "watch_sessions" | "watch_progress" | "settlement_runs" | "reviews" | "media_index" | "agent_purchases" | "hls" | "hls_grants" | "settle_skips",
+  name: "videos" | "receipts" | "watch_sessions" | "watch_progress" | "settlement_runs" | "reviews" | "media_index" | "agent_purchases" | "hls" | "hls_grants" | "settle_skips" | "chain_events" | "chain_cursor",
 ): Promise<Collection<T>> {
   return (await mongo()).collection<T>(name);
 }

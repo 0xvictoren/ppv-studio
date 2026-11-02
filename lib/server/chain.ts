@@ -6,7 +6,9 @@ import { erc20Abi, ppwAbi, PPW_ADDRESS, USDC_ADDRESS, type PpwReadFn, type Recei
 import { isMock } from "../env";
 import * as mock from "../mock/contract";
 
-export const publicClient = createPublicClient({ chain: arc, transport: http() });
+// The public Arc RPC allows ~60 eth_getLogs a minute, then refuses for ~10 s. Back off 1, 2, 4, 8, 16 s
+// (viem's default, 150 ms x 3, gives up before the refusal ends).
+export const publicClient = createPublicClient({ chain: arc, transport: http(undefined, { retryCount: 5, retryDelay: 1000 }) });
 
 /** Read a PayPerWatch view, from the mock or the chain. */
 export async function readPpw<T = unknown>(fn: PpwReadFn, args: unknown[] = []): Promise<T> {
