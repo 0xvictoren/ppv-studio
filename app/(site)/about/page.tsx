@@ -15,7 +15,7 @@ export default function AboutPage() {
 
       <div className="space-y-16">
         <section aria-labelledby="problem">
-          <h2 id="problem" className="text-[22px] font-semibold">
+          <h2 id="problem" className="text-[22px] font-medium">
             The problem
           </h2>
           <p className="mt-3 text-[17px] text-muted-foreground">
@@ -25,7 +25,7 @@ export default function AboutPage() {
         </section>
 
         <section aria-labelledby="solution">
-          <h2 id="solution" className="text-[22px] font-semibold">
+          <h2 id="solution" className="text-[22px] font-medium">
             How PayPerWatch fixes it
           </h2>
           <ul className="mt-3 space-y-2 text-[17px] text-muted-foreground">
@@ -37,7 +37,7 @@ export default function AboutPage() {
         </section>
 
         <section aria-labelledby="arc">
-          <h2 id="arc" className="text-[22px] font-semibold">
+          <h2 id="arc" className="text-[22px] font-medium">
             Why Arc
           </h2>
           <dl className="mt-5 grid gap-6 sm:grid-cols-3">
@@ -57,7 +57,7 @@ export default function AboutPage() {
         <BillingExplainer />
 
         <section aria-labelledby="contract" id="contract" className="space-y-6">
-          <h2 className="text-[22px] font-semibold">Live on {isTestnet ? "Arc Testnet" : "Arc"}</h2>
+          <h2 className="text-[22px] font-medium">Live on {isTestnet ? "Arc Testnet" : "Arc"}</h2>
           <StatsStrip />
           <div className="rounded-lg border bg-surface p-6 text-[15px]">
             <p className="text-[13px] text-muted-foreground">Contract</p>

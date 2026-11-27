@@ -58,7 +58,7 @@ console.log(data.answer.moments, data.answer.video.watchUrl);`;
       />
 
       <section aria-labelledby="one-line" className="rounded-xl border bg-surface p-8">
-        <h2 id="one-line" className="text-[20px] font-semibold">
+        <h2 id="one-line" className="text-[20px] font-medium">
           The one-line version
         </h2>
         <p className="mt-2 text-[15px] text-muted-foreground">Paste this where you want the catalog to appear.</p>
@@ -69,7 +69,7 @@ console.log(data.answer.moments, data.answer.video.watchUrl);`;
         {options.map((o) => (
           <section key={o.title} aria-label={o.title} className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
             <div>
-              <h2 className="text-[20px] font-semibold">{o.title}</h2>
+              <h2 className="text-[20px] font-medium">{o.title}</h2>
               <p className="mt-2 text-[15px] text-muted-foreground">{o.body}</p>
             </div>
             <CopyCode code={o.code} />
@@ -78,7 +78,7 @@ console.log(data.answer.moments, data.answer.video.watchUrl);`;
       </div>
 
       <section aria-labelledby="how" className="mt-20 border-t pt-12">
-        <h2 id="how" className="text-[20px] font-semibold">
+        <h2 id="how" className="text-[20px] font-medium">
           How it works
         </h2>
         <ul className="mt-4 space-y-3 text-[15px] text-muted-foreground">
@@ -92,7 +92,7 @@ console.log(data.answer.moments, data.answer.video.watchUrl);`;
 
       {agentApiEnabled && (
       <section aria-labelledby="agents" className="mt-20 border-t pt-12">
-        <h2 id="agents" className="text-[20px] font-semibold">
+        <h2 id="agents" className="text-[20px] font-medium">
           For AI agents
         </h2>
         <p className="mt-2 text-[15px] text-muted-foreground">
@@ -102,7 +102,7 @@ console.log(data.answer.moments, data.answer.video.watchUrl);`;
         <CopyCode code={agentAsk} className="mt-5" />
         <div className="mt-10 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
           <div>
-            <h3 className="text-[17px] font-semibold">Tell your agent</h3>
+            <h3 className="text-[17px] font-medium">Tell your agent</h3>
             <p className="mt-2 text-[15px] text-muted-foreground">
               Paste this into your agent&apos;s instructions. Agents that read <code className="text-foreground">{host}/llms.txt</code> can also set
               themselves up from the site address alone.
@@ -112,7 +112,7 @@ console.log(data.answer.moments, data.answer.video.watchUrl);`;
         </div>
         <div className="mt-10 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
           <div>
-            <h3 className="text-[17px] font-semibold">Paying</h3>
+            <h3 className="text-[17px] font-medium">Paying</h3>
             <p className="mt-2 text-[15px] text-muted-foreground">
               The first request returns <code className="text-foreground">402 Payment Required</code> with the price: what a person pays to watch the whole
               matching video. Any x402 client with a Circle Gateway USDC balance pays and retries automatically, on any chain the 402 lists, such as Base,
@@ -126,7 +126,7 @@ console.log(data.answer.moments, data.answer.video.watchUrl);`;
       )}
 
       <section aria-labelledby="preview" className="mt-20">
-        <h2 id="preview" className="text-[20px] font-semibold">
+        <h2 id="preview" className="text-[20px] font-medium">
           Live preview
         </h2>
         <p className="mt-2 text-[15px] text-muted-foreground">This is the catalog embed, exactly as it appears on another site.</p>

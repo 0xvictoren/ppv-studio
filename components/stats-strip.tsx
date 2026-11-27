@@ -19,7 +19,7 @@ export function StatsStrip() {
           <div key={i.label} className="border-l pl-5">
             <dt className="text-[13px] text-muted-foreground">{i.label}</dt>
             {/* Fixed height so loading → loaded never shifts the layout. */}
-            <dd className="mt-1 h-9 font-display text-[28px] font-semibold tabular">{i.value ?? <Skeleton className="h-8 w-24" />}</dd>
+            <dd className="mt-1 h-9 font-display text-[28px] font-medium tabular">{i.value ?? <Skeleton className="h-8 w-24" />}</dd>
           </div>
         ))}
       </dl>

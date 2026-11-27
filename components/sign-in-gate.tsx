@@ -11,8 +11,8 @@ export function SignInGate({ children, purpose, embedded }: { children: ReactNod
   const acct = useAppAccount();
   if (acct.isConnected && acct.signedInAs) return <>{children}</>;
   return (
-    <div className="mx-auto max-w-md rounded-xl border bg-surface px-8 py-12 text-center">
-      <h2 className="font-display text-[22px] font-semibold">{acct.isConnected ? "Sign in with your wallet" : "Connect your wallet"}</h2>
+    <div className="mx-auto max-w-md rounded-2xl bg-surface px-8 py-12 text-center">
+      <h2 className="font-display text-[24px] font-medium">{acct.isConnected ? "Sign in with your wallet" : "Connect your wallet"}</h2>
       <p className="mt-2 text-[15px] text-muted-foreground">Your wallet is your account. There&apos;s no email or password. {purpose}</p>
       <div className="mt-8 flex flex-col items-center gap-3">
         {acct.isConnected ? (

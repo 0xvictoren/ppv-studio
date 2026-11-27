@@ -12,7 +12,7 @@ const POINTS = [
 export function BillingExplainer() {
   return (
     <section aria-labelledby="billing" className="rounded-lg border bg-surface p-6">
-      <h2 id="billing" className="text-[17px] font-semibold">
+      <h2 id="billing" className="text-[17px] font-medium">
         How billing works
       </h2>
       <dl className="mt-4 space-y-4">

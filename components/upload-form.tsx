@@ -175,7 +175,7 @@ export function UploadForm({ watchHref, dashboardHref }: { watchHref: (id: strin
     return (
       <div className="animate-[fadeIn_300ms_ease] rounded-xl border bg-surface px-8 py-14 text-center">
         <CheckCircledIcon className="mx-auto size-8 text-secondary" aria-hidden />
-        <h2 className="mt-4 font-display text-[26px] font-semibold">Your video is live</h2>
+        <h2 className="mt-4 font-display text-[26px] font-medium">Your video is live</h2>
         <p className="mx-auto mt-2 max-w-md text-[15px] text-muted-foreground">
           Registered on Arc at {formatUsdc(price!)} an hour. Earnings arrive in your wallet at every hourly settlement.
           {reviewed.current?.score != null && ` Originality score: ${reviewed.current.score}/100.`}
@@ -289,7 +289,7 @@ export function UploadForm({ watchHref, dashboardHref }: { watchHref: (id: strin
                     key={c.id}
                     className={cn(
                       "flex cursor-pointer items-start gap-3 rounded-md border p-4 transition-[background-color,border-color] duration-200",
-                      on ? "border-primary-border bg-tint" : "hover:bg-muted",
+                      on ? "border-accent/30 bg-tint" : "hover:bg-muted",
                     )}
                   >
                     <input type="radio" name="category" value={c.id} checked={on} onChange={() => setCategory(c.id)} className="mt-1 accent-[hsl(var(--secondary))]" disabled={busy} />
@@ -424,7 +424,7 @@ export function UploadForm({ watchHref, dashboardHref }: { watchHref: (id: strin
 function Section({ n, title, children }: { n: string; title: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={`step-${n}`}>
-      <h2 id={`step-${n}`} className="mb-4 flex items-baseline gap-3 text-[20px] font-semibold">
+      <h2 id={`step-${n}`} className="mb-4 flex items-baseline gap-3 text-[20px] font-medium">
         <span className="text-[15px] font-medium text-muted-foreground tabular">{n}</span>
         {title}
       </h2>

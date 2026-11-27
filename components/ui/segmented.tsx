@@ -21,7 +21,7 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn("inline-flex rounded-md bg-muted p-[3px]", className)}
+      className={cn("inline-flex rounded-full bg-surface p-1", className)}
       onKeyDown={(e) => {
         if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
         e.preventDefault();
@@ -41,8 +41,8 @@ export function Segmented<T extends string>({
             tabIndex={on ? 0 : -1}
             onClick={() => onChange(o.id)}
             className={cn(
-              "rounded-[7px] px-3.5 py-1.5 text-sm transition-[background-color,color,box-shadow] duration-200 ease-apple",
-              on ? "bg-background font-medium text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06)]" : "text-muted-foreground hover:text-foreground",
+              "rounded-full px-4 py-1.5 text-sm transition-[background-color,color,box-shadow] duration-200 ease-apple",
+              on ? "bg-primary font-medium text-primary-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >
             {o.label}

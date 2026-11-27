@@ -4,13 +4,14 @@ import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-[background-color,border-color,color,transform] duration-200 ease-apple active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-[background-color,border-color,color,transform] duration-200 ease-apple active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "border border-primary-border bg-primary text-primary-foreground hover:bg-primary-hover",
-        secondary: "bg-muted text-foreground hover:bg-border/70",
-        outline: "border bg-transparent text-foreground hover:bg-muted",
+        default: "bg-primary text-primary-foreground hover:bg-primary-hover",
+        accent: "bg-accent text-accent-foreground hover:bg-accent/90",
+        secondary: "bg-muted text-foreground hover:bg-border",
+        outline: "border bg-surface text-foreground hover:bg-muted",
         ghost: "text-foreground hover:bg-muted",
         destructive: "border border-destructive/40 text-destructive hover:bg-destructive/10",
         link: "h-auto px-0 text-secondary underline-offset-4 hover:underline active:scale-100",
@@ -20,7 +21,7 @@ const buttonVariants = cva(
         default: "h-11 px-5 text-[15px]",
         sm: "h-9 px-3.5 text-sm",
         lg: "h-12 px-6 text-base",
-        icon: "h-10 w-10",
+        icon: "h-10 w-10 rounded-full",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

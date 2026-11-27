@@ -306,7 +306,7 @@ export function WatchView({ id, embedded, backHref, refParam }: { id: string; em
           Add funds
         </Button>
         {!acct.signedInAs && (
-          <Button variant="outline" className="border-white/40 text-white hover:bg-white/10" onClick={() => acct.signIn().catch((e) => toast.error(friendlyError(e)))}>
+          <Button variant="outline" className="border-white/40 bg-transparent text-white hover:bg-white/10" onClick={() => acct.signIn().catch((e) => toast.error(friendlyError(e)))}>
             Watched it before? Sign in
           </Button>
         )}
@@ -325,7 +325,7 @@ export function WatchView({ id, embedded, backHref, refParam }: { id: string; em
         <Player ref={videoRef} src={playerSrc} poster={video.thumbnail_url} title={video.title} onPlayAttempt={onPlayAttempt} overlay={overlay} />
         <div className="mt-6">
           <p className="text-[13px] text-muted-foreground">{categoryLabel(video.category)}</p>
-          <h1 className="mt-1 font-display text-[26px] font-semibold md:text-[30px]">{video.title}</h1>
+          <h1 className="mt-1 font-display text-[26px] font-medium md:text-[30px]">{video.title}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
             <span className="font-mono text-[13px]">{shortAddress(creator)}</span>
             {price && <PriceTag pricePerHour={price} />}
@@ -445,7 +445,7 @@ export function WatchView({ id, embedded, backHref, refParam }: { id: string; em
       <section className={cn("rounded-lg border bg-surface p-6", className)} aria-label="Balance and live meter">
         <p className="text-[13px] text-muted-foreground">Available</p>
         {viewer ? (
-          <p className="mt-1 h-10 font-display text-[32px] font-semibold tabular">{availableNow !== null ? formatUsdc(availableNow, { suffix: false }) : <Skeleton className="h-9 w-28" />}</p>
+          <p className="mt-1 h-10 font-display text-[32px] font-medium tabular">{availableNow !== null ? formatUsdc(availableNow, { suffix: false }) : <Skeleton className="h-9 w-28" />}</p>
         ) : (
           <p className="mt-1 text-[15px]">Connect a wallet to see your balance.</p>
         )}

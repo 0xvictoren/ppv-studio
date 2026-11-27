@@ -4,46 +4,58 @@
 
 /*
   PayPerWatch design tokens (HSL channels).
-  One hue family: cream (primary) and a deeper caramel derived from it (secondary).
-  Light and dark share the same primary so actions never change colour between themes.
-  Every text/background pair below is >= 4.5:1.
+  A gray canvas holding one rounded app shell, white cards inside it, black "ink" for main actions
+  and a single orange accent for what matters most on each screen (earnings, progress).
+  Text/background pairs are >= 4.5:1; the accent fill only carries white text at 15px+ semibold.
 */
 @layer base {
   :root,
   .light {
-    --background: 0 0% 100%;          /* #FFFFFF */
-    --surface: 40 33% 98%;            /* #FCFAF6 */
-    --muted: 40 28% 95%;              /* #F6F2EB */
-    --foreground: 36 12% 10%;         /* #1C1A17 */
-    --muted-foreground: 36 6% 38%;    /* #67625A */
-    --border: 38 22% 88%;             /* #E8E1D5 */
-    --primary: 40 46% 85%;            /* cream #EDE1C8 */
-    --primary-hover: 40 42% 80%;
-    --primary-border: 38 30% 72%;
-    --primary-foreground: 36 12% 10%;
-    --secondary: 34 40% 32%;          /* caramel #72552F */
-    --tint: 40 48% 95%;               /* cream wash for selected/highlighted surfaces */
-    --ring: 34 40% 32%;
-    --destructive: 2 60% 44%;
-    --overlay: 36 12% 6%;
+    --canvas: 60 4% 90%;              /* #E6E6E3 outside the shell */
+    --background: 60 5% 96%;          /* #F5F5F3 the shell */
+    --surface: 0 0% 100%;             /* #FFFFFF cards */
+    --muted: 60 5% 94%;               /* #F1F1EF panels inside cards */
+    --foreground: 40 6% 10%;          /* #1B1A18 */
+    --muted-foreground: 40 3% 40%;    /* #6A6863 */
+    --border: 60 4% 89%;              /* #E4E4E1 */
+    --primary: 40 6% 10%;             /* ink #1B1A18 */
+    --primary-hover: 40 5% 22%;
+    --primary-border: 40 6% 10%;
+    --primary-foreground: 0 0% 100%;
+    --accent: 15 86% 54%;             /* orange #EE5A27 */
+    --accent-foreground: 0 0% 100%;
+    --secondary: 15 76% 42%;          /* orange for text #BD411A */
+    --tint: 18 90% 96%;               /* orange wash #FEF0EA */
+    --success: 142 64% 30%;
+    --success-bg: 140 52% 93%;
+    --danger-bg: 4 80% 95%;
+    --ring: 15 86% 54%;
+    --destructive: 2 66% 46%;
+    --overlay: 40 6% 6%;
     color-scheme: light;
   }
   .dark {
-    --background: 36 10% 6%;          /* #110F0D */
-    --surface: 36 9% 9%;              /* #191714 */
-    --muted: 36 8% 13%;               /* #23211D */
-    --foreground: 40 30% 92%;         /* #F0EBE1 */
-    --muted-foreground: 38 10% 64%;   /* #A8A296 */
-    --border: 36 8% 18%;              /* #302D28 */
-    --primary: 40 46% 85%;
-    --primary-hover: 40 50% 90%;
-    --primary-border: 38 22% 42%;
-    --primary-foreground: 36 12% 10%;
-    --secondary: 38 48% 74%;          /* light caramel #DCC59C */
-    --tint: 38 16% 13%;               /* warm lift, not grey */
-    --ring: 40 46% 85%;
-    --destructive: 4 70% 68%;
-    --overlay: 36 12% 4%;
+    --canvas: 40 4% 4%;               /* #0B0B0A */
+    --background: 40 3% 8%;           /* #151413 */
+    --surface: 40 3% 11%;             /* #1D1C1B */
+    --muted: 40 3% 15%;               /* #282725 */
+    --foreground: 40 10% 94%;         /* #F2F1EE */
+    --muted-foreground: 40 4% 63%;    /* #A3A19C */
+    --border: 40 3% 19%;              /* #31302E */
+    --primary: 40 10% 94%;            /* inverted ink */
+    --primary-hover: 40 8% 84%;
+    --primary-border: 40 10% 94%;
+    --primary-foreground: 40 6% 10%;
+    --accent: 15 86% 54%;
+    --accent-foreground: 0 0% 100%;
+    --secondary: 17 100% 68%;         /* #FF8A5C */
+    --tint: 16 40% 13%;
+    --success: 142 55% 58%;
+    --success-bg: 142 30% 14%;
+    --danger-bg: 4 35% 15%;
+    --ring: 15 86% 58%;
+    --destructive: 4 75% 66%;
+    --overlay: 40 6% 2%;
     color-scheme: dark;
   }
 
@@ -55,10 +67,10 @@
     text-rendering: optimizeLegibility;
   }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-canvas text-foreground antialiased;
     font-size: 15px;
     line-height: 1.55;
-    letter-spacing: -0.005em;
+    letter-spacing: -0.01em;
     font-feature-settings: "tnum" 0;
   }
   /* Colours glide between themes instead of snapping. */
@@ -73,7 +85,8 @@
   h2,
   h3 {
     font-family: var(--font-display), var(--font-text), -apple-system, BlinkMacSystemFont, sans-serif;
-    letter-spacing: -0.022em;
+    font-weight: 500;
+    letter-spacing: -0.035em;
     line-height: 1.1;
     text-wrap: balance;
   }
@@ -94,6 +107,10 @@
 @layer utilities {
   .tabular {
     font-variant-numeric: tabular-nums;
+  }
+  /* Diagonal orange hatching: the unfilled part of a progress track. */
+  .hatch {
+    background-image: repeating-linear-gradient(-45deg, hsl(var(--accent) / 0.22) 0 2px, transparent 2px 7px);
   }
   /* Quiet entrance used by <Reveal>. Transform + opacity only. */
   .reveal {
@@ -127,4 +144,12 @@
 @keyframes dialogIn {
   from { opacity: 0; transform: translate(-50%, -48%) scale(0.98); }
   to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* Inside the shell the page sits next to the rail, so the container only needs a gutter on phones. */
+@media (min-width: 768px) {
+  .container {
+    padding-left: 0;
+    padding-right: 0;
+  }
 }

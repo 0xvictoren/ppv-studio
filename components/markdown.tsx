@@ -61,19 +61,19 @@ export function Markdown({ source }: { source: string }) {
     } else if (line.startsWith("## ")) {
       const t = line.slice(3);
       blocks.push(
-        <h2 key={k} id={slug(t)} className="mt-16 scroll-mt-24 border-t pt-10 font-display text-[26px] font-semibold first:mt-0 first:border-t-0 first:pt-0">
+        <h2 key={k} id={slug(t)} className="mt-16 scroll-mt-24 border-t pt-10 font-display text-[26px] font-medium first:mt-0 first:border-t-0 first:pt-0">
           {t}
         </h2>,
       );
       i++;
     } else if (line.startsWith("### ")) {
       const t = line.slice(4);
-      blocks.push(<h3 key={k} id={slug(t)} className="mt-10 scroll-mt-24 text-[19px] font-semibold">{t}</h3>);
+      blocks.push(<h3 key={k} id={slug(t)} className="mt-10 scroll-mt-24 text-[19px] font-medium">{t}</h3>);
       i++;
     } else if (line.startsWith("> ")) {
       const note: string[] = [];
       for (; i < lines.length && lines[i].startsWith("> "); i++) note.push(lines[i].slice(2));
-      blocks.push(<p key={k} className="mt-5 rounded-lg border border-primary-border bg-tint p-5 text-[15px]">{inline(note.join(" "))}</p>);
+      blocks.push(<p key={k} className="mt-5 rounded-lg border border-accent/30 bg-tint p-5 text-[15px]">{inline(note.join(" "))}</p>);
     } else if (line.startsWith("|")) {
       const rows: string[][] = [];
       for (; i < lines.length && lines[i].startsWith("|"); i++) if (!/^\|[\s|:-]+\|$/.test(lines[i].trim())) rows.push(cells(lines[i]));

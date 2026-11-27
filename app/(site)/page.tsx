@@ -31,7 +31,7 @@ export default function Home() {
   return (
     <>
       {/* Hero */}
-      <section className="relative isolate overflow-hidden bg-[#14110E]">
+      <section className="relative isolate mx-4 overflow-hidden rounded-2xl bg-[#14110E] md:mx-0">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={HERO_PHOTO.src}
@@ -44,7 +44,7 @@ export default function Home() {
         <div className="absolute inset-0 -z-10 bg-[#14110E]/45" aria-hidden />
         <div className="container flex min-h-[78vh] flex-col items-center justify-center py-24 text-center text-[#F3EEE4]">
           <p className="animate-[fadeIn_600ms_ease] text-[15px] text-[#F3EEE4]/75">Movies, tutorials and exclusive videos</p>
-          <h1 className="mt-4 max-w-4xl animate-[fadeIn_800ms_ease] font-display text-[44px] font-semibold leading-[1.05] tracking-[-0.03em] md:text-[72px]">
+          <h1 className="mt-4 max-w-4xl animate-[fadeIn_800ms_ease] font-display text-[44px] font-medium leading-[1.05] tracking-[-0.03em] md:text-[72px]">
             Pay only for what you watch.
           </h1>
           <p className="mt-6 max-w-xl animate-[fadeIn_1000ms_ease] text-[17px] text-[#F3EEE4]/80 md:text-[19px]">
@@ -56,7 +56,7 @@ export default function Home() {
                 Start watching <ArrowRightIcon />
               </Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="border-[#F3EEE4]/35 text-[#F3EEE4] hover:bg-[#F3EEE4]/10">
+            <Button asChild size="lg" variant="outline" className="border-[#F3EEE4]/35 bg-transparent text-[#F3EEE4] hover:bg-[#F3EEE4]/10">
               <Link href="/upload">Upload and earn</Link>
             </Button>
           </div>
@@ -74,7 +74,7 @@ export default function Home() {
       {/* How it works */}
       <section className="container py-12" aria-labelledby="how">
         <Reveal>
-          <h2 id="how" className="font-display text-[32px] font-semibold md:text-[40px]">
+          <h2 id="how" className="font-display text-[32px] font-medium md:text-[40px]">
             Simple from the first second.
           </h2>
         </Reveal>
@@ -82,7 +82,7 @@ export default function Home() {
           {STEPS.map(([title, body], i) => (
             <Reveal as="li" key={title} index={i} className="border-t pt-6">
               <span className="text-[13px] text-muted-foreground tabular">0{i + 1}</span>
-              <h3 className="mt-3 text-[20px] font-semibold">{title}</h3>
+              <h3 className="mt-3 text-[20px] font-medium">{title}</h3>
               <p className="mt-2 text-[15px] text-muted-foreground">{body}</p>
             </Reveal>
           ))}
@@ -92,7 +92,7 @@ export default function Home() {
       {/* Categories */}
       <section className="container py-24" aria-labelledby="cats">
         <Reveal className="flex items-end justify-between gap-4">
-          <h2 id="cats" className="font-display text-[32px] font-semibold md:text-[40px]">
+          <h2 id="cats" className="font-display text-[32px] font-medium md:text-[40px]">
             Something for every minute.
           </h2>
           <Link href="/videos" className="hidden items-center gap-1 text-[15px] text-secondary underline-offset-4 hover:underline sm:inline-flex">
@@ -121,19 +121,19 @@ export default function Home() {
       <section className="bg-surface py-24" aria-labelledby="compare">
         <div className="container">
           <Reveal>
-            <h2 id="compare" className="max-w-2xl font-display text-[32px] font-semibold md:text-[40px]">
+            <h2 id="compare" className="max-w-2xl font-display text-[32px] font-medium md:text-[40px]">
               Stop paying for months you didn&apos;t use.
             </h2>
           </Reveal>
           <div className="mt-12 grid gap-4 md:grid-cols-2">
             <Reveal className="rounded-lg border bg-background p-8">
               <p className="text-[15px] text-muted-foreground">A monthly subscription</p>
-              <p className="mt-3 font-display text-[56px] font-semibold tabular leading-none">$10.00</p>
+              <p className="mt-3 font-display text-[56px] font-medium tabular leading-none">$10.00</p>
               <p className="mt-4 text-[15px] text-muted-foreground">Charged even if you watch nothing this month.</p>
             </Reveal>
-            <Reveal index={1} className="rounded-lg border border-primary-border bg-tint p-8">
+            <Reveal index={1} className="rounded-lg border border-accent/30 bg-tint p-8">
               <p className="text-[15px] text-muted-foreground">PayPerWatch</p>
-              <p className="mt-3 font-display text-[56px] font-semibold tabular leading-none">$0.40</p>
+              <p className="mt-3 font-display text-[56px] font-medium tabular leading-none">$0.40</p>
               <p className="mt-4 text-[15px] text-muted-foreground">For the 25 minutes you actually watched.</p>
             </Reveal>
           </div>
@@ -143,7 +143,7 @@ export default function Home() {
       {/* Creators */}
       <section className="container grid items-center gap-12 py-24 md:grid-cols-2" aria-labelledby="creators">
         <Reveal className="order-2 md:order-1">
-          <h2 id="creators" className="font-display text-[32px] font-semibold md:text-[40px]">
+          <h2 id="creators" className="font-display text-[32px] font-medium md:text-[40px]">
             Your work, your price.
           </h2>
           <p className="mt-5 max-w-md text-[17px] text-muted-foreground">
@@ -176,7 +176,7 @@ export default function Home() {
       <section className="container py-24" aria-labelledby="embed">
         <Reveal className="rounded-xl border bg-surface p-8 md:p-12">
           <p className="text-[15px] text-muted-foreground">For platforms</p>
-          <h2 id="embed" className="mt-2 max-w-2xl font-display text-[32px] font-semibold md:text-[40px]">
+          <h2 id="embed" className="mt-2 max-w-2xl font-display text-[32px] font-medium md:text-[40px]">
             Add pay-per-second video to your site with one line.
           </h2>
           <p className="mt-4 max-w-xl text-[17px] text-muted-foreground">
@@ -196,7 +196,7 @@ export default function Home() {
       {/* FAQ */}
       <section className="container max-w-3xl py-24" aria-labelledby="faq">
         <Reveal>
-          <h2 id="faq" className="font-display text-[32px] font-semibold md:text-[40px]">
+          <h2 id="faq" className="font-display text-[32px] font-medium md:text-[40px]">
             Questions
           </h2>
         </Reveal>

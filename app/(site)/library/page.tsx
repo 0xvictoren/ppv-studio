@@ -125,7 +125,7 @@ function OfflinePlayer({ video, onBack }: { video: OfflineVideo; onBack: () => v
       <div className="aspect-video w-full overflow-hidden rounded-lg border bg-black" onContextMenu={(e) => e.preventDefault()}>
         <video src={url} className="size-full" controls controlsList="nodownload" playsInline autoPlay aria-label={video.title} />
       </div>
-      <h1 className="mt-6 font-display text-[26px] font-semibold">{video.title}</h1>
+      <h1 className="mt-6 font-display text-[26px] font-medium">{video.title}</h1>
       <p className="mt-2 text-[13px] text-muted-foreground">Paid for. Plays offline until {fmtDate(video.passUntil)}.</p>
     </div>
   );

@@ -1,9 +1,23 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckIcon, CodeIcon, InfoCircledIcon, TrashIcon } from "@radix-ui/react-icons";
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  BarChartIcon,
+  CheckIcon,
+  CodeIcon,
+  EyeOpenIcon,
+  InfoCircledIcon,
+  MagnifyingGlassIcon,
+  PlusIcon,
+  TimerIcon,
+  TrashIcon,
+  UploadIcon,
+  VideoIcon,
+} from "@radix-ui/react-icons";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { Address } from "viem";
@@ -17,13 +31,14 @@ import { Switch } from "@/components/ui/switch";
 import { useAppAccount } from "@/lib/client/account";
 import { api } from "@/lib/client/api";
 import { friendlyError } from "@/lib/client/errors";
-import { useEvents, useVideos, type VideoDTO } from "@/lib/client/hooks";
+import { useEvents, useSettlementStatus, useVideos, type VideoDTO } from "@/lib/client/hooks";
 import { readPpw } from "@/lib/client/ppw";
 import { useTx } from "@/lib/client/tx";
 import type { PpwEvent } from "@/lib/contract";
 import { ZERO_ADDRESS } from "@/lib/contract";
 import { env } from "@/lib/env";
 import { feeOf, PLATFORM_FEE_LABEL, formatMinutes, formatUsdc, MAX_PRICE_PER_HOUR, parseUsdc, toDecimal } from "@/lib/money";
+import { cn } from "@/lib/utils";
 
 type Session = { video_id: string; seconds: number; amount: string };
 
@@ -31,15 +46,28 @@ type Session = { video_id: string; seconds: number; amount: string };
 const creatorNet = (e: PpwEvent) => BigInt(String(e.args.delta)) - BigInt(String(e.args.fee)) - BigInt(String(e.args.referralAmount ?? "0"));
 
 export default function DashboardPage() {
+  const greeting = useGreeting();
   return (
-    <div className="container space-y-8">
-      <PageTitle title="Dashboard" subtitle="Your videos, watch time and earnings." />
+    <div className="container space-y-5">
+      <PageTitle title={greeting} subtitle="Your videos, watch time and earnings, updated every 30 seconds." />
       <SignInGate purpose="Sign in to manage your videos and prices.">
         <Dashboard />
       </SignInGate>
     </div>
   );
 }
+
+/** Time-of-day greeting, set after mount so the server and browser render the same first frame. */
+function useGreeting() {
+  const [g, setG] = useState("Welcome back");
+  useEffect(() => {
+    const h = new Date().getHours();
+    setG(h < 5 ? "Good evening" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening");
+  }, []);
+  return g;
+}
+
+const DAY = 86_400;
 
 function Dashboard() {
   const { address } = useAppAccount() as { address: Address };
@@ -54,21 +82,34 @@ function Dashboard() {
     queryKey: ["watch-sessions", "creator", address],
     queryFn: () => api<{ sessions: Session[] }>(`/api/watch-sessions?creator=${address}`).then((r) => r.sessions),
   });
+  const [search, setSearch] = useState("");
 
-  const earned = useMemo(
-    () => (settled.data ?? []).reduce((a, e) => a + creatorNet(e), 0n),
-    [settled.data],
-  );
+  const earned = useMemo(() => (settled.data ?? []).reduce((a, e) => a + creatorNet(e), 0n), [settled.data]);
+  // Last 30 days against the 30 before, for the change badges.
+  const windows = useMemo(() => {
+    const now = Date.now() / 1000;
+    let cur = 0n;
+    let prev = 0n;
+    for (const e of settled.data ?? []) {
+      const age = now - e.timestamp;
+      if (age < 30 * DAY) cur += creatorNet(e);
+      else if (age < 60 * DAY) prev += creatorNet(e);
+    }
+    return { cur, prev };
+  }, [settled.data]);
   const daily = useMemo(() => {
-    const m = new Map<string, bigint>();
+    const m = new Map<string, { net: bigint; fee: bigint }>();
     for (const e of settled.data ?? []) {
       const day = new Date(e.timestamp * 1000).toISOString().slice(0, 10);
-      m.set(day, (m.get(day) ?? 0n) + creatorNet(e));
+      const r = m.get(day) ?? { net: 0n, fee: 0n };
+      r.net += creatorNet(e);
+      r.fee += BigInt(String(e.args.fee));
+      m.set(day, r);
     }
     return [...m.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
-      .slice(-30)
-      .map(([day, v]) => ({ day: day.slice(5), usdc: Number(v) / 1e6 })); // display only
+      .slice(-14)
+      .map(([day, v]) => ({ day: day.slice(5), net: Number(v.net) / 1e6, fee: Number(v.fee) / 1e6 })); // display only
   }, [settled.data]);
   const perVideo = useMemo(() => {
     const m = new Map<string, { seconds: number; amount: bigint }>();
@@ -81,57 +122,173 @@ function Dashboard() {
     return m;
   }, [sessions.data]);
   const pendingNet = pending.data !== undefined ? pending.data - feeOf(pending.data) : undefined;
+  const watchSeconds = sessions.data?.reduce((a, s) => a + s.seconds, 0);
+  const views = videos.data?.reduce((a, v) => a + v.views, 0);
+  const topVideos = useMemo(
+    () => [...(videos.data ?? [])].sort((a, b) => Number((perVideo.get(b.id)?.amount ?? 0n) - (perVideo.get(a.id)?.amount ?? 0n))).slice(0, 3),
+    [videos.data, perVideo],
+  );
+  const rows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const all = settled.data ?? [];
+    return q ? all.filter((e) => e.txHash.toLowerCase().includes(q) || String(e.args.viewer).toLowerCase().includes(q)) : all;
+  }, [settled.data, search]);
+
+  const historyError = settled.isError ? "Couldn't load your payment history. Retrying every 30 seconds." : null;
+  const money = (v: bigint | undefined, q: { isError: boolean }) => (v !== undefined ? formatUsdc(v, { suffix: false }) : q.isError ? "—" : null);
 
   return (
-    <>
-      <div className="flex items-start gap-3 rounded-lg border border-primary-border bg-tint p-5 text-[15px]">
-        <InfoCircledIcon className="mt-0.5 size-4 shrink-0 text-secondary" aria-hidden />
-        <p>
-          <strong>No claim button needed.</strong> Earnings go straight to your wallet at every hourly settlement, minus
-          a {PLATFORM_FEE_LABEL} platform fee.
-        </p>
+    <div className="grid gap-5 lg:grid-cols-3">
+      {/* Left column: balance and next settlement */}
+      <div className="flex flex-col gap-5">
+        <Card className="p-5 md:p-6">
+          <p className="text-[15px] text-muted-foreground">Total earned <span className="text-[13px]">(USDC)</span></p>
+          <div className="mt-1 flex h-11 items-center font-display text-[36px] font-medium tracking-[-0.04em] tabular">
+            {money(settled.data ? earned : undefined, settled) ?? <Skeleton className="h-9 w-40" />}
+          </div>
+          <div className="mt-2 flex min-h-6 items-center gap-2 text-[13px] text-muted-foreground">
+            {historyError ? <span className="text-destructive">{historyError}</span> : settled.data && <Change cur={windows.cur} prev={windows.prev} />}
+          </div>
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <Button asChild className="h-12">
+              <Link href="/upload">
+                <UploadIcon /> Upload
+              </Link>
+            </Button>
+            <Button asChild variant="secondary" className="h-12">
+              <Link href="/developers">
+                <CodeIcon /> Embed
+              </Link>
+            </Button>
+          </div>
+          <div className="mt-5 rounded-lg bg-muted p-3">
+            <p className="px-1 pb-3 text-[13px] text-muted-foreground">
+              <span className="font-medium text-foreground">Top videos</span>
+              <span className="mx-2 text-border" aria-hidden>|</span>
+              {videos.data ? `${videos.data.length} in total` : "…"}
+            </p>
+            {videos.isLoading ? (
+              <Skeleton className="h-24 w-full bg-surface" />
+            ) : topVideos.length === 0 ? (
+              <p className="rounded-md bg-surface px-3 py-6 text-center text-[13px] text-muted-foreground">Upload a video to see it here.</p>
+            ) : (
+              <ul className="grid grid-cols-3 gap-2">
+                {topVideos.map((v) => (
+                  <li key={v.id}>
+                    <Link href={`/watch/${v.id}`} className="block h-full rounded-md bg-surface p-3 transition-opacity duration-150 hover:opacity-80">
+                      <p className="truncate text-[13px] font-medium">{v.title}</p>
+                      <p className="mt-2 text-[15px] font-medium tabular">{formatUsdc(perVideo.get(v.id)?.amount ?? 0n, { suffix: false })}</p>
+                      <p className="text-[11px] text-muted-foreground">{v.views} views</p>
+                      <p className={cn("mt-1 text-[11px]", v.active ? "text-success" : "text-destructive")}>{v.active ? "Live" : "Unpublished"}</p>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </Card>
+
+        <NextSettlement pending={pendingNet} />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Stat label="Earned (paid to your wallet)" value={settled.data ? formatUsdc(earned) : null} />
-        <Stat label="Pending (unsettled)" value={pendingNet !== undefined ? formatUsdc(pendingNet) : null} hint="Paid at the next hourly settlement" />
-        <Stat label="Total watch time" value={sessions.data ? formatMinutes(sessions.data.reduce((a, s) => a + s.seconds, 0)) : null} />
-      </div>
+      {/* Right two columns */}
+      <div className="flex flex-col gap-5 lg:col-span-2">
+        <div className="grid gap-5 md:grid-cols-2">
+          <Card className="grid grid-cols-2 gap-3 p-3">
+            <Tile
+              featured
+              label="Last 30 days"
+              icon={<BarChartIcon />}
+              value={money(settled.data ? windows.cur : undefined, settled)}
+              foot={settled.data && <Change cur={windows.cur} prev={windows.prev} featured />}
+            />
+            <Tile label="Pending" icon={<TimerIcon />} value={money(pendingNet, pending)} foot="Paid next settlement" />
+            <Tile label="Watch time" icon={<EyeOpenIcon />} value={watchSeconds !== undefined ? formatMinutes(watchSeconds) : sessions.isError ? "—" : null} foot="All videos" />
+            <Tile label="Views" icon={<VideoIcon />} value={views !== undefined ? String(views) : videos.isError ? "—" : null} foot={videos.data ? `${videos.data.length} videos` : null} />
+          </Card>
 
-      <Card>
-        <CardHeader className="flex-row items-center justify-between">
-          <CardTitle>Daily earnings</CardTitle>
-          <SettleNowButton />
-        </CardHeader>
-        <CardContent>
-          {settled.isLoading ? (
-            <Skeleton className="h-56 w-full" />
-          ) : daily.length === 0 ? (
-            <p className="py-10 text-center text-sm text-muted-foreground">No earnings yet. They appear here after the first hourly settlement.</p>
-          ) : (
-            <div className="h-56" role="img" aria-label={`Daily earnings for the last ${daily.length} days`}>
-              <ResponsiveContainer>
-                <BarChart data={daily}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
-                  <XAxis dataKey="day" stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickFormatter={(v) => `$${v}`} width={48} />
-                  <Tooltip
-                    contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }}
-                    formatter={(v) => [`$${Number(v).toFixed(4)} USDC`, "Earned"]}
-                  />
-                  <Bar dataKey="usdc" fill="hsl(var(--secondary))" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+          <Card className="flex flex-col p-5 md:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-[18px] font-medium tracking-[-0.02em]">Daily earnings</h2>
+                <p className="mt-0.5 text-[13px] text-muted-foreground">What each day paid you, and the platform fee</p>
+              </div>
             </div>
-          )}
-        </CardContent>
-      </Card>
+            <div className="mt-4 flex-1 rounded-lg bg-muted p-3">
+              <div className="flex justify-end gap-4 px-1 text-[12px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-2 rounded-full bg-primary" aria-hidden /> You
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-2 rounded-full bg-accent" aria-hidden /> Fee
+                </span>
+              </div>
+              {settled.isLoading ? (
+                <Skeleton className="mt-2 h-48 w-full bg-surface" />
+              ) : historyError ? (
+                <p className="py-16 text-center text-sm text-destructive">{historyError}</p>
+              ) : daily.length === 0 ? (
+                <p className="py-16 text-center text-sm text-muted-foreground">Earnings show up here after your first settlement.</p>
+              ) : (
+                <div className="mt-2 h-48" role="img" aria-label={`Daily earnings for the last ${daily.length} days`}>
+                  <ResponsiveContainer>
+                    <BarChart data={daily} barCategoryGap="28%">
+                      <defs>
+                        <pattern id="fee-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                          <rect width="6" height="6" fill="hsl(var(--accent))" />
+                          <line x1="0" y1="0" x2="0" y2="6" stroke="hsl(var(--surface))" strokeOpacity="0.45" strokeWidth="2" />
+                        </pattern>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+                      <XAxis dataKey="day" stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} />
+                      <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickFormatter={(v) => `$${v}`} width={40} tickLine={false} axisLine={false} />
+                      <Tooltip
+                        cursor={{ fill: "hsl(var(--border) / 0.5)" }}
+                        contentStyle={{ background: "hsl(var(--surface))", border: "1px solid hsl(var(--border))", borderRadius: 14, fontSize: 13 }}
+                        formatter={(v, name) => [`$${Number(v).toFixed(4)}`, name === "net" ? "You" : "Fee"]}
+                      />
+                      <Bar dataKey="net" stackId="a" fill="hsl(var(--primary))" radius={[0, 0, 6, 6]} />
+                      <Bar dataKey="fee" stackId="a" fill="url(#fee-hatch)" radius={[6, 6, 0, 0]} minPointSize={3} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </div>
+            <div className="mt-3 empty:hidden">
+              <SettleNowButton />
+            </div>
+          </Card>
+        </div>
 
-      <Card>
+        <Card className="p-5 md:p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-[20px] font-medium tracking-[-0.02em]">Recent settlements</h2>
+            <div className="relative w-full sm:w-64">
+              <MagnifyingGlassIcon className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search viewer or tx" aria-label="Search settlements" className="h-10 pl-10 text-sm" />
+            </div>
+          </div>
+          {settled.isLoading ? (
+            <Skeleton className="h-40 w-full" />
+          ) : historyError ? (
+            <p className="rounded-lg bg-danger-bg px-4 py-6 text-center text-sm text-destructive">{historyError}</p>
+          ) : rows.length ? (
+            <EventsTable events={rows.slice(0, 50)} perspective="creator" />
+          ) : (
+            <p className="rounded-lg bg-muted px-4 py-10 text-center text-sm text-muted-foreground">
+              {search ? "No settlements match that search." : "No settlements yet. Viewers' payments settle every hour."}
+            </p>
+          )}
+        </Card>
+      </div>
+
+      <Card className="lg:col-span-3">
         <CardHeader className="flex-row items-center justify-between">
           <CardTitle>My videos</CardTitle>
-          <Button asChild size="sm">
-            <Link href="/upload">Upload</Link>
+          <Button asChild size="sm" variant="secondary">
+            <Link href="/upload">
+              <PlusIcon /> Add new
+            </Link>
           </Button>
         </CardHeader>
         <CardContent>
@@ -145,39 +302,94 @@ function Dashboard() {
             </EmptyState>
           ) : (
             <>
-            <MoveAllBanner videos={videos.data} />
-            <ul className="divide-y">
-              {videos.data.map((v) => (
-                <VideoRow key={v.id} video={v} stats={perVideo.get(v.id)} />
-              ))}
-            </ul>
+              <MoveAllBanner videos={videos.data} />
+              <ul className="divide-y">
+                {videos.data.map((v) => (
+                  <VideoRow key={v.id} video={v} stats={perVideo.get(v.id)} />
+                ))}
+              </ul>
             </>
           )}
         </CardContent>
       </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Settlements</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {settled.data?.length ? (
-            <EventsTable events={settled.data} perspective="creator" />
-          ) : (
-            <p className="text-sm text-muted-foreground">No settlements yet.</p>
-          )}
-        </CardContent>
-      </Card>
-    </>
+    </div>
   );
 }
 
-function Stat({ label, value, hint }: { label: string; value: string | null; hint?: string }) {
+/** The change badge: up or down against the previous 30 days. */
+function Change({ cur, prev, featured }: { cur: bigint; prev: bigint; featured?: boolean }) {
+  if (prev === 0n) return <span>{cur > 0n ? "First earnings in 60 days" : "No earnings in the last 60 days"}</span>;
+  const pct = Number(((cur - prev) * 1000n) / prev) / 10;
+  const up = pct >= 0;
   return (
-    <Card className="p-6">
-      <p className="text-[13px] text-muted-foreground">{label}</p>
-      <p className="mt-1 h-9 font-display text-[26px] font-semibold tabular">{value ?? <Skeleton className="h-8 w-28" />}</p>
-      <p className="mt-1 min-h-4 text-[13px] text-muted-foreground">{hint ?? " "}</p>
+    <span className="inline-flex items-center gap-2">
+      <span
+        className={cn(
+          "inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[12px] font-medium tabular",
+          featured ? "bg-white/20 text-white" : up ? "bg-success-bg text-success" : "bg-danger-bg text-destructive",
+        )}
+      >
+        {up ? <ArrowUpIcon className="size-3" aria-label="up" /> : <ArrowDownIcon className="size-3" aria-label="down" />}
+        {Math.abs(pct)}%
+      </span>
+      <span>vs previous 30 days</span>
+    </span>
+  );
+}
+
+function Tile({ label, value, foot, icon, featured }: { label: string; value: string | null; foot?: React.ReactNode; icon: React.ReactNode; featured?: boolean }) {
+  return (
+    <div className={cn("flex min-h-40 flex-col rounded-lg p-4", featured ? "bg-gradient-to-br from-accent to-[hsl(18_92%_62%)] text-accent-foreground" : "bg-muted")}>
+      <div className="flex items-start justify-between gap-2">
+        <p className={cn("text-[14px]", featured ? "text-white/90" : "text-muted-foreground")}>{label}</p>
+        <span aria-hidden className={cn("grid size-8 shrink-0 place-items-center rounded-full", featured ? "bg-white/20" : "bg-surface text-muted-foreground")}>
+          {icon}
+        </span>
+      </div>
+      <div className="mt-auto pt-4 font-display text-[26px] font-medium leading-none tracking-[-0.04em] tabular">
+        {value ?? <Skeleton className={cn("h-7 w-20", featured ? "bg-white/25" : "bg-surface")} />}
+      </div>
+      <div className={cn("mt-2 min-h-5 text-[12px]", featured ? "text-white/85" : "text-muted-foreground")}>{foot}</div>
+    </div>
+  );
+}
+
+/** Progress through the current hour towards the next settlement, and what it will pay. */
+function NextSettlement({ pending }: { pending: bigint | undefined }) {
+  const status = useSettlementStatus();
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(t);
+  }, []);
+  const next = status.data ? new Date(status.data.nextRunAt).getTime() : null;
+  const left = next && now ? Math.max(0, next - now) : null;
+  const pct = left !== null ? Math.min(100, Math.max(4, 100 - (left / 3_600_000) * 100)) : 0;
+  return (
+    <Card className="p-5 md:p-6">
+      <h2 className="text-[18px] font-medium tracking-[-0.02em]">Next settlement</h2>
+      <div
+        className="hatch mt-4 h-3 overflow-hidden rounded-full bg-muted"
+        role="progressbar"
+        aria-label="Time until next settlement"
+        aria-valuenow={Math.round(pct)}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
+        <div className="h-full rounded-full bg-accent transition-[width] duration-700 ease-apple" style={{ width: `${pct}%` }} />
+      </div>
+      <div className="mt-3 flex items-baseline justify-between gap-3 text-[13px]">
+        <span>
+          <span className="font-medium tabular">{pending !== undefined ? formatUsdc(pending) : "…"}</span>
+          <span className="text-muted-foreground"> to be paid</span>
+        </span>
+        <span className="text-muted-foreground tabular">{left !== null ? (left < 60_000 ? "any moment" : `in ${Math.ceil(left / 60_000)} min`) : "…"}</span>
+      </div>
+      <p className="mt-4 flex gap-2 border-t pt-4 text-[13px] text-muted-foreground">
+        <InfoCircledIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+        <span>No claim button needed. Earnings go straight to your wallet every hour, minus a {PLATFORM_FEE_LABEL} platform fee.</span>
+      </p>
     </Card>
   );
 }
@@ -230,7 +442,7 @@ function VideoRow({ video, stats }: { video: VideoDTO; stats?: { seconds: number
     <li className="flex flex-col gap-3 py-4 md:flex-row md:flex-wrap md:items-center">
       <Link href={`/watch/${video.id}`} className="flex min-w-0 flex-1 items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {video.thumbnail_url && <img src={video.thumbnail_url} alt="" className="aspect-video w-28 shrink-0 rounded object-cover" />}
+        {video.thumbnail_url && <img src={video.thumbnail_url} alt="" className="aspect-video w-28 shrink-0 rounded-md object-cover" />}
         <div className="min-w-0">
           <p className="truncate font-medium">{video.title}</p>
           <p className="text-xs text-muted-foreground">
@@ -327,7 +539,7 @@ function MoveAllBanner({ videos }: { videos: VideoDTO[] }) {
   const list = missing.data ?? [];
   if (list.length < 2) return null;
   return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-primary-border bg-tint px-4 py-3 text-[13px]">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-tint px-4 py-3 text-[13px]">
       <span>
         {list.length} videos are still on the old contract. Move them all with one confirmation per video. Nothing is uploaded again.
       </span>

@@ -130,7 +130,7 @@ function Stat({ label, value, hint }: { label: string; value: string | null; hin
   return (
     <Card className="p-6">
       <p className="text-[13px] text-muted-foreground">{label}</p>
-      <p className="mt-1 h-9 font-display text-[26px] font-semibold tabular">{value ?? <Skeleton className="h-8 w-28" />}</p>
+      <div className="mt-1 h-9 font-display text-[26px] font-medium tabular">{value ?? <Skeleton className="h-8 w-28" />}</div>
       <p className="mt-1 min-h-4 text-[13px] text-muted-foreground">{hint ?? " "}</p>
     </Card>
   );
@@ -372,15 +372,15 @@ function ReferralCard({ address }: { address: Address }) {
         <dl className="grid gap-6 sm:grid-cols-3">
           <div>
             <dt className="text-[13px] text-muted-foreground">Earned</dt>
-            <dd className="mt-1 h-8 font-display text-[22px] font-semibold tabular">{d ? formatUsdc(BigInt(d.earned)) : <Skeleton className="h-7 w-24" />}</dd>
+            <dd className="mt-1 h-8 font-display text-[22px] font-medium tabular">{d ? formatUsdc(BigInt(d.earned)) : <Skeleton className="h-7 w-24" />}</dd>
           </div>
           <div>
             <dt className="text-[13px] text-muted-foreground">Pending</dt>
-            <dd className="mt-1 h-8 font-display text-[22px] font-semibold tabular">{d ? formatUsdc(BigInt(d.pending)) : <Skeleton className="h-7 w-24" />}</dd>
+            <dd className="mt-1 h-8 font-display text-[22px] font-medium tabular">{d ? formatUsdc(BigInt(d.pending)) : <Skeleton className="h-7 w-24" />}</dd>
           </div>
           <div>
             <dt className="text-[13px] text-muted-foreground">People you brought in</dt>
-            <dd className="mt-1 h-8 font-display text-[22px] font-semibold tabular">{d ? d.referredViewers : <Skeleton className="h-7 w-12" />}</dd>
+            <dd className="mt-1 h-8 font-display text-[22px] font-medium tabular">{d ? d.referredViewers : <Skeleton className="h-7 w-12" />}</dd>
           </div>
         </dl>
         {d && d.videos.length > 0 ? (
@@ -432,7 +432,7 @@ function LegacyBalanceCard({ address, contract }: { address: Address; contract: 
   const { balance, pending, availableAt } = q.data;
   const ready = pending > 0n && Date.now() / 1000 >= availableAt;
   return (
-    <Card className="border-primary-border bg-tint">
+    <Card className="border-accent/30 bg-tint">
       <CardHeader>
         <CardTitle>Balance on an earlier contract</CardTitle>
         <p className="text-sm text-muted-foreground">

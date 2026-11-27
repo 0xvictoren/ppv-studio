@@ -33,13 +33,13 @@ export function ConnectButton({ compact }: { compact?: boolean }) {
       // Automated-test builds only (NEXT_PUBLIC_MOCK_MODE=true).
       return (
         <Button size="sm" onClick={() => acct.demo!.select(0)}>
-          Connect test wallet
+          Connect<span className="hidden sm:inline">&nbsp;test wallet</span>
         </Button>
       );
     }
     return (
-      <Button size="sm" onClick={acct.connect}>
-        Connect wallet
+      <Button onClick={acct.connect} className="h-11">
+        Connect<span className="hidden sm:inline">&nbsp;wallet</span>
       </Button>
     );
   }
@@ -47,14 +47,15 @@ export function ConnectButton({ compact }: { compact?: boolean }) {
   const link = acct.address ? explorerAddress(acct.address) : null;
   return (
     <div className="relative" ref={ref}>
-      <Button variant="outline" size="sm" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" className="gap-1.5 pl-3">
+      <Button variant="outline" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" className="h-11 gap-2 border-0 pl-1.5 pr-3.5">
+        <span aria-hidden className="grid size-8 place-items-center rounded-full bg-accent text-[11px] font-semibold text-accent-foreground">{acct.address?.slice(2, 4).toUpperCase()}</span>
         <span className="tabular">{compact ? shortAddress(acct.address) : escrow.data ? formatUsdc(escrow.data.available, { suffix: false }) : shortAddress(acct.address)}</span>
         <ChevronDownIcon className={cn("transition-transform duration-200", open && "rotate-180")} />
       </Button>
       <div
         role="menu"
         className={cn(
-          "absolute right-0 z-40 mt-2 w-72 origin-top-right rounded-lg border bg-surface p-2 shadow-[0_12px_40px_rgba(0,0,0,0.10)] transition-[opacity,transform,visibility] duration-200 ease-apple",
+          "absolute right-0 z-40 mt-2 w-72 origin-top-right rounded-xl border bg-surface p-2 shadow-[0_12px_40px_rgba(0,0,0,0.10)] transition-[opacity,transform,visibility] duration-200 ease-apple",
           open ? "visible scale-100 opacity-100" : "invisible pointer-events-none scale-[0.97] opacity-0",
         )}
       >
